@@ -17,7 +17,7 @@ A full-stack, lightweight web application for managing shop inventory, tracking 
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/YOUR-USERNAME/inventory-management-system.git](https://github.com/eevg11/Inventory-Management-System.git)
+   git clone [https://github.com/eevg11/Inventory-Management-System.git](https://github.com/eevg11/Inventory-Management-System.git)
    cd inventory-management-system   
 2. Install dependencies:
     ```bash
