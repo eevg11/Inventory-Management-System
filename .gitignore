@@ -1,0 +1,11 @@
+# SQLite database file (created automatically on startup)
+shop_inventory.db
+
+# Python bytecode and cache
+__pycache__/
+*.pyc
+
+# Virtual environment (if you are using one)
+venv/
+.venv/
+env/

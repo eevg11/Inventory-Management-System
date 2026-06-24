@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <!-- Tailwind CSS Script -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans min-h-screen p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-10 border-b border-zinc-800 pb-6">
+            <h1 class="text-3xl font-bold tracking-tight text-white">SKU // Inventory Control</h1>
+            <p class="text-zinc-400 text-sm mt-1">Real-time web dashboard for shop_inventory.db engine.</p>
+        </header>
+
+        <!-- ANALYTICS WIDGETS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <!-- Top Sellers Card -->
+            <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-lg">
+                <h3 class="text-amber-400 font-semibold mb-3">🔥 Top-3 Best Sellers</h3>
+                <ul class="space-y-2 text-sm text-zinc-300">
+                    {% for item in top_sales %}
+                        <li class="flex justify-between border-b border-zinc-800/50 pb-1">
+                            <span>{{ item[0] }}</span>
+                            <span class="font-bold text-white">{{ item[1] }} units</span>
+                        </li>
+                    {% else %}
+                        <li class="text-zinc-500">No sales transactions tracked yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Low Stock Warnings Card -->
+            <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-lg">
+                <h3 class="text-rose-400 font-semibold mb-3">⚠️ Low Stock Alerts (&lt; 5 units)</h3>
+                <ul class="space-y-2 text-sm text-zinc-300">
+                    {% for item in low_stock %}
+                        <li class="flex justify-between border-b border-zinc-800/50 pb-1">
+                            <span>{{ item[1] }} (ID: {{ item[0] }})</span>
+                            <span class="bg-rose-950 text-rose-300 px-2 py-0.5 rounded text-xs">Stock: {{ item[2] }}</span>
+                        </li>
+                    {% else %}
+                        <li class="text-emerald-400 text-sm">All products adequately stocked. Fulfillment optimal.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- MANAGEMENT PANELS & FORMS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+            
+            <!-- Form: Add Product -->
+            <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-lg">
+                <h2 class="text-lg font-medium text-white mb-4">Add Product</h2>
+                <form action="/add_product" method="POST" class="space-y-4 text-sm">
+                    <div>
+                        <label class="block text-zinc-400 mb-1">Product Name</label>
+                        <input type="text" name="name" required class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                    </div>
+                    <div>
+                        <label class="block text-zinc-400 mb-1">Category Lookup</label>
+                        <select name="category" class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                            {% for cat in categories %}
+                                <option value="{{ cat[1] }}">{{ cat[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-zinc-400 mb-1">Price ($)</label>
+                            <input type="number" step="0.01" name="price" required class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                        </div>
+                        <div>
+                            <label class="block text-zinc-400 mb-1">Initial Qty</label>
+                            <input type="number" name="quantity" required class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-white text-zinc-950 font-medium py-2 rounded hover:bg-zinc-200 transition">Commit Stock</button>
+                </form>
+            </div>
+
+            <!-- Form: Process Dispatch / Sale -->
+            <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-lg">
+                <h2 class="text-lg font-medium text-white mb-4">Log Outgoing Sale</h2>
+                <form action="/sell_product" method="POST" class="space-y-4 text-sm">
+                    <div>
+                        <label class="block text-zinc-400 mb-1">Select SKU Target</label>
+                        <select name="product_id" class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                            {% for p in products %}
+                                <option value="{{ p[0] }}">{{ p[1] }} (Available: {{ p[4] }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-zinc-400 mb-1">Quantity Dispatched</label>
+                        <input type="number" name="quantity" min="1" required class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                    </div>
+                    <button type="submit" class="w-full bg-zinc-100 text-zinc-950 font-medium py-2 rounded hover:bg-zinc-200 transition">Deduct & Record</button>
+                </form>
+            </div>
+
+            <!-- Form: New Category Registry -->
+            <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-lg">
+                <h2 class="text-lg font-medium text-white mb-4">Register Category</h2>
+                <form action="/add_category" method="POST" class="space-y-4 text-sm">
+                    <div>
+                        <label class="block text-zinc-400 mb-1">Category Name</label>
+                        <input type="text" name="name" required class="w-full bg-zinc-950 border border-zinc-800 rounded p-2 focus:outline-none focus:border-zinc-500">
+                    </div>
+                    <button type="submit" class="w-full bg-zinc-800 text-white font-medium py-2 rounded hover:bg-zinc-700 transition">Save Index</button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- INVENTORY DATABASE DATA TABLE -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+            <div class="p-5 border-b border-zinc-800">
+                <h2 class="text-lg font-medium text-white">Current Stock Directory</h2>
+            </div>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-zinc-950 text-zinc-400 border-b border-zinc-800">
+                        <th class="p-4">SKU ID</th>
+                        <th class="p-4">Product Name</th>
+                        <th class="p-4">Category</th>
+                        <th class="p-4">Price</th>
+                        <th class="p-4">Stock Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800 text-zinc-300">
+                    {% for p in products %}
+                    <tr class="hover:bg-zinc-800/30 transition">
+                        <td class="p-4 font-mono text-zinc-500">#{{ p[0] }}</td>
+                        <td class="p-4 font-medium text-white">{{ p[1] }}</td>
+                        <td class="p-4"><span class="bg-zinc-800 text-zinc-400 px-2 py-1 rounded text-xs">{{ p[2] if p[2] else 'Uncategorized' }}</span></td>
+                        <td class="p-4 font-mono">${{ "%.2f"|format(p[3]) }}</td>
+                        <td class="p-4">
+                            {% if p[4] == 0 %}
+                                <span class="text-rose-500 font-bold">Out of Stock</span>
+                            {% else %}
+                                {{ p[4] }} units available
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-zinc-500">Warehouse empty. Register configurations using forms above.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>
